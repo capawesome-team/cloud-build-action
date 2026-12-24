@@ -50,6 +50,8 @@ GitHub Action to create a native app build on [Capawesome Cloud](https://cloud.c
     path: ''
     # The platform for the build. Must be `ios`, `android`, or `web`.
     platform: ''
+    # The name of the build preset to take the build settings from. Every other input that you set replaces the value of the preset for this build.
+    preset: ''
     # Release notes for the deployment to the destination (default text). Requires `destination`.
     releaseNotes: ''
     # Path to a JSON file with release notes by locale, e.g. `{"default": "…", "de-DE": "…"}`. Requires `destination`. Cannot be combined with `releaseNotes`.
@@ -183,6 +185,7 @@ jobs:
 - **Waits by default**: The action waits for the build to complete and fails if the build fails. Native builds can take several minutes, so make sure the job timeout is high enough. Set `detached: true` to return immediately after the build is created.
 - **Build source**: Provide exactly one of `gitRef`, `path`, or `url`. `gitRef` builds from the connected Git repository; `path` and `url` are experimental.
 - **Deployment**: Use `channel` (Web only) or `destination` (Android/iOS only) to deploy after a successful build. They cannot be combined, and neither can be combined with `detached`.
+- **Build presets**: Set `preset` to the name of a [build preset](https://capawesome.io/docs/cloud/native-builds/build-presets/) to take the build settings from it. Set `platform` too, unless the app has only one platform, because a preset name is unique per platform. Every other input that you set replaces the value of the preset for this build. A preset with a Git reference needs no `gitRef`, `path`, or `url`. A destination of the preset counts as `destination`, so such a preset cannot be combined with `detached`.
 - **Artifacts**: `apk`/`aab` (Android), `ipa` (iOS), and `zip` (Web) download the build artifact to the runner. They cannot be combined with `detached`.
 - **Sharing**: Set `share: true` to create a public share page for the build. Use `shareDescription` to add testing notes and `shareExpiresInDays` to expire the link. It cannot be combined with `detached`. The `shareQrCodeUrl` output is a public PNG image you can embed directly in Markdown or post to services like Slack.
 - **Failure summaries**: Set `failureSummary: true` to have Capawesome Cloud Assist explain why a build failed. The summary is printed in the workflow log after the build fails. It cannot be combined with `detached`. Without it, the CLI prints the command you can run yourself to generate one.
