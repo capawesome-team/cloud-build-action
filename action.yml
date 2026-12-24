@@ -36,6 +36,8 @@ inputs:
     description: 'Path to local source files to upload. Must be a folder or a zip file. Cannot be combined with `gitRef` or `url`.'
   platform:
     description: 'The platform for the build. Must be `ios`, `android`, or `web`.'
+  preset:
+    description: 'The name of the build preset to take the build settings from. Every other input that you set replaces the value of the preset for this build.'
   releaseNotes:
     description: 'Release notes for the deployment to the destination (default text). Requires `destination`.'
   releaseNotesFile:
@@ -120,6 +122,7 @@ runs:
         IPA: ${{ inputs.ipa }}
         SOURCE_PATH: ${{ inputs.path }}
         PLATFORM: ${{ inputs.platform }}
+        PRESET: ${{ inputs.preset }}
         RELEASE_NOTES: ${{ inputs.releaseNotes }}
         RELEASE_NOTES_FILE: ${{ inputs.releaseNotesFile }}
         SHARE: ${{ inputs.share }}
@@ -135,6 +138,7 @@ runs:
         set -euo pipefail
         args=(apps:builds:create --app-id "$APP_ID" --json --yes)
         if [ -n "$PLATFORM" ];      then args+=(--platform "$PLATFORM"); fi
+        if [ -n "$PRESET" ];        then args+=(--preset "$PRESET"); fi
         if [ -n "$TYPE" ];          then args+=(--type "$TYPE"); fi
         if [ -n "$GIT_REF" ];       then args+=(--git-ref "$GIT_REF"); fi
         if [ -n "$SOURCE_PATH" ];   then args+=(--path "$SOURCE_PATH"); fi
@@ -161,7 +165,7 @@ runs:
           if [ -n "$variable" ]; then args+=(--variable "$variable"); fi
         done <<< "$VARIABLES"
         output_file="$(mktemp)"
-        npx -y @capawesome/cli@4.27.3 "${args[@]}" | tee "$output_file"
+        npx -y @capawesome/cli@4.33.0 "${args[@]}" | tee "$output_file"
         json="$(sed -n '/^{/,$p' "$output_file")"
         build_id="$(printf '%s' "$json" | jq -r '.id // empty')"
         build_number="$(printf '%s' "$json" | jq -r '.numberAsString // empty')"
